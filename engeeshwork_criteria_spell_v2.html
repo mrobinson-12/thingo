@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <title>Student English Checker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A free tool for students to check and improve their English writing with AI-powered feedback" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0f172a;
@@ -30,7 +34,7 @@
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
         "Segoe UI", sans-serif;
       background: radial-gradient(circle at top, #1d2540, #020617 50%, #000 100%);
       color: var(--text);
@@ -105,6 +109,25 @@
       }
       header {
         padding: 12px 16px 6px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .subtitle {
+        font-size: 13px;
+      }
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .toolbar button {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+      textarea {
+        min-height: 200px;
+        font-size: 13px;
       }
     }
 
@@ -205,7 +228,7 @@
       padding: 12px 12px 11px;
       color: var(--text);
       font-size: 14px;
-      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas,
+      font-family: 'JetBrains Mono', "SF Mono", ui-monospace, Menlo, Monaco, Consolas,
         "Liberation Mono", "Courier New", monospace;
       line-height: 1.5;
       outline: none;
@@ -844,6 +867,45 @@ mark.spell {
   border-color: rgba(147, 51, 234, 0.9);
   background: rgba(88, 28, 135, 0.35);
 }
+
+/* Loading spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.btn-loading::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 50%;
+  left: 50%;
+  margin-left: -7px;
+  margin-top: -7px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* Smooth transitions */
+button {
+  transition: all 0.2s ease;
+}
+
+/* Better focus states for accessibility */
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 </style>
 </head>
 <body>
@@ -889,6 +951,11 @@ mark.spell {
 
           <div class="toolbar">
 
+<button id="exampleButton" class="btn-ghost" type="button">
+  <span class="btn-icon">💡</span>
+  Try example text
+</button>
+
 <button id="criteriaButton" class="btn-soft" type="button">
   <span class="btn-icon">🎯</span>
   Success criteria
@@ -902,6 +969,11 @@ mark.spell {
               <span class="btn-icon">💾</span>
               Save draft now
             </button>
+
+<button id="copyButton" class="btn-ghost" type="button">
+  <span class="btn-icon">📋</span>
+  Copy to clipboard
+</button>
 
             <button id="clearButton" class="btn-warning">
               <span class="btn-icon">🧹</span>
@@ -917,6 +989,11 @@ mark.spell {
               <span class="btn-icon">📦</span>
               Download with stats (.json)
             </button>
+
+<button id="helpButton" class="btn-ghost" type="button">
+  <span class="btn-icon">❓</span>
+  Keyboard shortcuts
+</button>
           </div>
 
           <div class="status-bar">
@@ -1044,6 +1121,37 @@ mark.spell {
   </main>
 
   
+</div>
+
+<!-- Keyboard shortcuts modal -->
+<div id="helpModal" class="criteria-modal-backdrop" style="display: none;">
+  <div class="criteria-modal">
+    <div class="criteria-modal-header">
+      <div class="criteria-modal-title">⌨️ Keyboard Shortcuts</div>
+      <button id="helpCloseButton" class="criteria-close-button" type="button">✕</button>
+    </div>
+    <div class="criteria-modal-body">
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+        <div style="display: flex; justify-content: space-between; padding: 6px 8px; background: rgba(15, 23, 42, 0.96); border-radius: 8px; border: 1px solid rgba(31, 41, 55, 0.9);">
+          <span>Check writing</span>
+          <kbd style="padding: 2px 8px; background: rgba(79, 70, 229, 0.2); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px;">Ctrl + Enter</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 6px 8px; background: rgba(15, 23, 42, 0.96); border-radius: 8px; border: 1px solid rgba(31, 41, 55, 0.9);">
+          <span>Save draft</span>
+          <kbd style="padding: 2px 8px; background: rgba(79, 70, 229, 0.2); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px;">Ctrl + S</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 6px 8px; background: rgba(15, 23, 42, 0.96); border-radius: 8px; border: 1px solid rgba(31, 41, 55, 0.9);">
+          <span>Copy text</span>
+          <kbd style="padding: 2px 8px; background: rgba(79, 70, 229, 0.2); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px;">Ctrl + Shift + C</kbd>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 6px 8px; background: rgba(15, 23, 42, 0.96); border-radius: 8px; border: 1px solid rgba(31, 41, 55, 0.9);">
+          <span>Show shortcuts</span>
+          <kbd style="padding: 2px 8px; background: rgba(79, 70, 229, 0.2); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px;">Ctrl + /</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Success criteria modal -->
 <div id="criteriaModal" class="criteria-modal-backdrop">
@@ -1095,6 +1203,12 @@ mark.spell {
       const clearButton = document.getElementById("clearButton");
       const downloadTxtButton = document.getElementById("downloadTxt");
       const downloadJsonButton = document.getElementById("downloadJson");
+
+      const exampleButton = document.getElementById("exampleButton");
+      const copyButton = document.getElementById("copyButton");
+      const helpButton = document.getElementById("helpButton");
+      const helpModal = document.getElementById("helpModal");
+      const helpCloseButton = document.getElementById("helpCloseButton");
 
       const liveWordsSpan = document.getElementById("liveWords");
       const autosaveDot = document.getElementById("autosaveDot");
@@ -1244,6 +1358,7 @@ async function checkCriteriaWithAI() {
   }
   criteriaStatusEl.textContent = "Asking AI...";
   criteriaCheckButton.disabled = true;
+  criteriaCheckButton.classList.add("btn-loading");
   criteriaResultsEl.innerHTML = "";
   criteriaSummaryEl.style.display = "none";
   criteriaSummaryEl.textContent = "";
@@ -1298,6 +1413,7 @@ async function checkCriteriaWithAI() {
     criteriaStatusEl.textContent = "Couldn't reach the AI checker. Is the server running on port 3000?";
   } finally {
     criteriaCheckButton.disabled = false;
+    criteriaCheckButton.classList.remove("btn-loading");
   }
 }
 
@@ -1317,10 +1433,12 @@ async function spellcheckCurrentText() {
 
   const uniqueWords = Array.from(new Set(words));
   const spellingErrors = [];
+  const maxWordsToCheck = 100; // Reduced to avoid rate limiting
+  const delayBetweenRequests = 80; // Increased delay
 
-  for (let i = 0; i < uniqueWords.length && i < 150; i++) {
+  for (let i = 0; i < uniqueWords.length && i < maxWordsToCheck; i++) {
     const w = uniqueWords[i];
-    if (!w) continue;
+    if (!w || w.length < 2) continue;
 
     if (spellCache[w] === "ok") {
       continue;
@@ -1332,18 +1450,26 @@ async function spellcheckCurrentText() {
 
     try {
       const res = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w));
+      
+      // Check for rate limiting
+      if (res.status === 429) {
+        console.warn("Rate limit hit, stopping spell check");
+        break;
+      }
+      
       const data = await res.json();
       if (data && data.title === "No Definitions Found") {
         spellCache[w] = "bad";
         spellingErrors.push(w);
-      } else {
+      } else if (Array.isArray(data) && data.length > 0) {
         spellCache[w] = "ok";
       }
     } catch (e) {
-      // ignore network errors
+      // Ignore network errors silently
+      console.warn("Spell check error:", e);
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => setTimeout(resolve, delayBetweenRequests));
   }
 
   saveSpellCache();
@@ -1376,7 +1502,7 @@ async function spellcheckCurrentText() {
         Possible spelling issues: ${escapeHtml(displayErrors)}
       </div>
       <div class="issue-hint">
-        This uses an online dictionary. Names, slang or made-up words might show as errors even if they are fine.
+        This uses an online dictionary. Names, slang or made-up words might show as errors even if they are fine. Checking limited to ${maxWordsToCheck} unique words.
       </div>
     `;
   }
@@ -1836,6 +1962,93 @@ async function spellcheckCurrentText() {
         );
       }
 
+      function loadExampleText() {
+        if (textInput.value.trim().length > 0) {
+          if (!confirm("This will replace your current text. Continue?")) {
+            return;
+          }
+        }
+        
+        const exampleText = `The Theme of Identity in "The Great Gatsby"
+
+F. Scott Fitzgerald's novel "The Great Gatsby" explores the complex theme of identity through its protagonist, Jay Gatsby. Throughout the narrative, Gatsby constructs an elaborate persona to pursue his dream of reuniting with Daisy Buchanan. His transformation from James Gatz to Jay Gatsby represents the American Dream's promise of reinvention.
+
+The novel demonstrates how identity can be both self-constructed and socially determined. Gatsby's lavish parties and mysterious wealth create an image that society accepts, yet his true self remains hidden. This duality raises important questions about authenticity and the cost of pursuing an idealized version of oneself.
+
+Fitzgerald uses symbolism, particularly the green light at the end of Daisy's dock, to represent Gatsby's longing for both his lost love and his desired identity. The author suggests that while we can change our circumstances, escaping our past completely may be impossible.
+
+In conclusion, "The Great Gatsby" reveals that identity is fluid and often shaped by desire, memory, and social expectations. Gatsby's tragic ending serves as a cautionary tale about the dangers of losing oneself in the pursuit of an impossible dream.`;
+        
+        textInput.value = exampleText;
+        updateLiveWordCount();
+        scheduleAutosave();
+        
+        setTimeout(() => {
+          analyseText();
+        }, 100);
+      }
+
+      function copyToClipboard() {
+        const text = textInput.value;
+        if (!text.trim()) {
+          alert("Nothing to copy - the text area is empty!");
+          return;
+        }
+        
+        navigator.clipboard.writeText(text).then(() => {
+          const originalText = copyButton.innerHTML;
+          copyButton.innerHTML = '<span class="btn-icon">✅</span> Copied!';
+          copyButton.style.background = 'rgba(34, 197, 94, 0.18)';
+          copyButton.style.borderColor = 'rgba(34, 197, 94, 0.8)';
+          copyButton.style.color = '#bbf7d0';
+          
+          setTimeout(() => {
+            copyButton.innerHTML = originalText;
+            copyButton.style.background = '';
+            copyButton.style.borderColor = '';
+            copyButton.style.color = '';
+          }, 2000);
+        }).catch((err) => {
+          console.error('Failed to copy:', err);
+          alert("Couldn't copy to clipboard. Try selecting the text manually.");
+        });
+      }
+
+      function openHelpModal() {
+        helpModal.style.display = "flex";
+      }
+
+      function closeHelpModal() {
+        helpModal.style.display = "none";
+      }
+
+      function handleKeyboardShortcuts(e) {
+        // Ctrl/Cmd + Enter: Check writing
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          analyseText();
+          spellcheckCurrentText();
+        }
+        
+        // Ctrl/Cmd + S: Save
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+          e.preventDefault();
+          saveToLocalStorage();
+        }
+        
+        // Ctrl/Cmd + Shift + C: Copy
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+          e.preventDefault();
+          copyToClipboard();
+        }
+        
+        // Ctrl/Cmd + /: Show shortcuts
+        if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+          e.preventDefault();
+          openHelpModal();
+        }
+      }
+
       textInput.addEventListener("input", () => {
         updateLiveWordCount();
         if (textInput.value !== lastSavedValue) {
@@ -1847,8 +2060,19 @@ async function spellcheckCurrentText() {
       });
 
       checkButton.addEventListener("click", () => {
-        analyseText();
-        spellcheckCurrentText();
+        checkButton.classList.add("btn-loading");
+        checkButton.disabled = true;
+        
+        setTimeout(() => {
+          analyseText();
+          spellcheckCurrentText().then(() => {
+            checkButton.classList.remove("btn-loading");
+            checkButton.disabled = false;
+          }).catch(() => {
+            checkButton.classList.remove("btn-loading");
+            checkButton.disabled = false;
+          });
+        }, 100);
       });
 
       saveButton.addEventListener("click", () => {
@@ -1867,6 +2091,24 @@ async function spellcheckCurrentText() {
 downloadJsonButton.addEventListener("click", () => {
   downloadJson();
 });
+
+exampleButton.addEventListener("click", () => {
+  loadExampleText();
+});
+
+copyButton.addEventListener("click", () => {
+  copyToClipboard();
+});
+
+helpButton.addEventListener("click", () => {
+  openHelpModal();
+});
+
+helpCloseButton.addEventListener("click", () => {
+  closeHelpModal();
+});
+
+document.addEventListener("keydown", handleKeyboardShortcuts);
 
 criteriaButton.addEventListener("click", () => {
   openCriteriaModal();
