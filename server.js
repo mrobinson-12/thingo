@@ -9,8 +9,16 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
+const apiKey = process.env.OPENAI_API_KEY;
+
+if (!apiKey) {
+  console.error("⚠️  ERROR: OPENAI_API_KEY is not set in environment variables!");
+  console.error("Please create a .env file with: OPENAI_API_KEY=your-key-here");
+  process.exit(1);
+}
+
 const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+  apiKey: apiKey
 });
 
 // POST /criteria-check
@@ -56,7 +64,7 @@ Return ONLY valid JSON:
 
 
     const completion = await client.chat.completions.create({
-      model: "gpt-5-nano",
+      model: "gpt-4o-mini",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" }
     });
